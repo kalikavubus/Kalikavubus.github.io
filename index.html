@@ -1,10 +1,23 @@
+
 <!DOCTYPE html>
 <html lang="ml">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#087f3f">
-<title>BUS TIME</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BUS TIME">
+<title>കാളികാവ് ബസ് സമയം | Kalikavu Bus Timings</title>
+<meta name="description" content="കാളികാവിൽ നിന്ന് വണ്ടൂർ, കരുവാരകുണ്ട്, നിലമ്പൂർ, മഞ്ചേരി, കോഴിക്കോട് ഭാഗത്തേക്കുള്ള ബസ് സമയങ്ങൾ. Kalikavu bus timings to Wandoor, Karuvarakundu, Nilambur, Manjeri and Kozhikode. വാണിയമ്പലം ട്രെയിൻ സമയവും.">
+<meta name="keywords" content="കാളികാവ് ബസ് സമയം,Kalikavu bus timings,Kalikavu bus time,വണ്ടൂർ ബസ്,കരുവാരകുണ്ട് ബസ്,നിലമ്പൂർ ബസ്,മഞ്ചേരി ബസ്,വാണിയമ്പലം ട്രെയിൻ സമയം">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://kalikavubus.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="കാളികാവ് ബസ് സമയം | Kalikavu Bus Timings">
+<meta property="og:description" content="കാളികാവിൽ നിന്നുള്ള ബസ് സമയങ്ങളും വാണിയമ്പലം ട്രെയിൻ സമയവും">
+<meta property="og:url" content="https://kalikavubus.github.io/">
+<meta property="og:locale" content="ml_IN">
 <style>
 body{font-family:sans-serif;margin:0;background:#f3f4f6;color:#111}
 body.dark{background:#111827;color:#f9fafb}
@@ -36,17 +49,17 @@ body.dark .sunday{background:#451a03;color:#fcd34d}
 .train{background:linear-gradient(135deg,#1d4ed8,#172554);color:#fff;border-radius:22px;padding:18px 20px;margin-bottom:16px;cursor:pointer}
 .train .th{font-size:18px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .train .cols{display:flex;gap:12px;margin-top:14px}
-.train .col{flex:1;background:rgba(255,255,255,.13);border-radius:14px;padding:12px 14px;min-width:0}
-.train .dir{font-size:16px;opacity:.9}
+.train .col{flex:1;background:rgba(255,255,255,.18);border-radius:14px;padding:12px 14px;min-width:0}
+.train .dir{font-size:16px;opacity:1;font-weight:700}
 .train .tt{font-size:32px;font-weight:800;margin:4px 0;white-space:nowrap}
 .train .tn{font-size:14px;font-weight:700}
 .tcols{display:flex;gap:12px;margin-top:12px}
-.tcol{flex:1;background:rgba(255,255,255,.13);border-radius:14px;padding:10px 12px;min-width:0}
+.tcol{flex:1;background:rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;min-width:0}
 .tcol h3{margin:2px 0 8px;font-size:16px}
-.tline{display:flex;justify-content:space-between;gap:6px;padding:5px 0;border-top:1px solid rgba(255,255,255,.18);font-size:15px}
+.tline{display:flex;justify-content:space-between;gap:6px;padding:5px 0;border-top:1px solid rgba(255,255,255,.35);font-size:15px;color:#fff}
 .tline b{white-space:nowrap}
-.tline span{opacity:.85}
-.tline.past{opacity:.45}
+.tline span{opacity:1;font-weight:700}
+.tline.past{opacity:.9}
 .toggleRow{background:#fff;border-radius:14px;padding:14px 17px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 .switch{width:56px;height:32px;border:0;border-radius:999px;background:#d1d5db;position:relative;cursor:pointer;flex:none}
 .switch:after{content:'';position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
@@ -66,20 +79,12 @@ body.dark .row .bus{color:#fff}
 .past .bus{color:#9ca3af}
 .past .ic{filter:grayscale(1);opacity:.55}
 .nextrow{outline:2px solid #087f3f}
-body.big .row{font-size:21px}
-body.big .row small{font-size:18px}
-body.big .tab{font-size:21px}
-body.big .toggleRow,body.big .train .th{font-size:20px}
-body.big .sunday{font-size:20px}
-body.big .next .t{font-size:74px}
-body.big .train .tt{font-size:38px}
-body.big .tline{font-size:17px}
 </style>
 </head>
 <body>
 <div class="credit">Designed by <b>Ahsan</b></div>
 <div class="head"><div class="logo">🚌</div><div class="ttl"><h1>കാളികാവിൽ നിന്നുള്ള ബസ് സമയം</h1><small>Bus Timings • കേരളം</small></div></div>
-<div class="top"><div id="clock">--:--:--</div><div id="date"></div><button id="darkBtn" onclick="document.body.classList.toggle('dark')">🌙</button></div>
+<div class="top"><div id="clock">--:--:--</div><div id="date"></div><button id="darkBtn" onclick="toggleDark()">☀️</button></div>
 <div class="tabs" id="tabs"></div>
 <div class="wrap" id="out"></div>
 <pre id="data" style="display:none">
@@ -359,10 +364,17 @@ body.big .tline{font-size:17px}
 var secs=[],cur=null;
 var sel=+localStorage.getItem('sel')||0;
 var hidePast=localStorage.getItem('hidePast')=='1';
-var big=localStorage.getItem('big')=='1';
 var showTrainCard=localStorage.getItem('showTrainCard')!='0';
 var showTrains=false;
-if(big)document.body.classList.add('big');
+var deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;});
+function installApp(){
+ if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;return;}
+ if(/iphone|ipad/i.test(navigator.userAgent))alert('താഴെയുള്ള Share ബട്ടൺ അമർത്തി "Add to Home Screen" തിരഞ്ഞെടുക്കൂ');
+ else alert('മുകളിൽ വലതുവശത്തെ ⋮ മെനു അമർത്തി "Install app" അല്ലെങ്കിൽ "Add to Home screen" തിരഞ്ഞെടുക്കൂ');
+}
+if(localStorage.getItem('dark')!='0'){document.body.classList.add('dark');document.getElementById('darkBtn').textContent='☀️';}else document.getElementById('darkBtn').textContent='🌙';
+function toggleDark(){var d=document.body.classList.toggle('dark');localStorage.setItem('dark',d?'1':'0');document.getElementById('darkBtn').textContent=d?'☀️':'🌙';}
 var COLORS=['#087f3f','#9d174d','#f59e0b','#2563eb','#7c3aed','#dc2626','#0891b2','#ea580c'];
 var TRAINS_S=[[203,'66325'],[344,'56612'],[439,'56322'],[621,'56610'],[929,'16325'],[994,'56608'],[1229,'56614'],[1304,'16350']];
 var TRAINS_N=[[325,'16349'],[505,'56607'],[620,'56323'],[680,'16326'],[929,'56609'],[1149,'56611'],[1220,'56613'],[1303,'66326']];
@@ -388,7 +400,6 @@ function buildTabs(){
 }
 function pick(i){sel=i;localStorage.setItem('sel',i);buildTabs();render();}
 function toggleHide(){hidePast=!hidePast;localStorage.setItem('hidePast',hidePast?'1':'0');render();}
-function toggleBig(){big=!big;localStorage.setItem('big',big?'1':'0');document.body.classList.toggle('big',big);render();}
 function toggleTrainCard(){showTrainCard=!showTrainCard;localStorage.setItem('showTrainCard',showTrainCard?'1':'0');render();}
 function toggleTrains(){showTrains=!showTrains;render();}
 function diff(d){
@@ -451,9 +462,9 @@ function render(){
   }
   html+='</div>';
  }
+ html+='<div class=toggleRow onclick="installApp()" style="cursor:pointer"><span>📱 ആപ്പ് പോലെ ഹോം സ്ക്രീനിൽ ചേർക്കുക</span><span>›</span></div>';
  html+='<div class=toggleRow><span>പോയ ബസുകൾ മറയ്ക്കുക</span><button class="switch'+(hidePast?' on':'')+'" onclick="toggleHide()"></button></div>';
  html+='<div class=toggleRow><span>🚆 ട്രെയിൻ സമയം കാണിക്കുക</span><button class="switch'+(showTrainCard?' on':'')+'" onclick="toggleTrainCard()"></button></div>';
- html+='<div class=toggleRow><span>വലിയ അക്ഷരം</span><button class="switch'+(big?' on':'')+'" onclick="toggleBig()"></button></div>';
  s.rows.forEach(function(r,i){
   if(hidePast&&mins[i]<nm)return;
   html+='<div class="row '+(mins[i]<nm?'past':i==next?'nextrow':'')+'"><div class=ic style="background:'+color(r[2])+'">'+r[2][0]+'</div><div class=mid><span class=bus>'+r[2]+'</span>'+(r[1]?'<small>'+r[1]+'</small>':'')+'</div><b>'+fmt(mins[i])+'</b><span class=chev>›</span></div>';
@@ -476,5 +487,5 @@ buildTabs();render();setInterval(render,1000);
  },30);
 })();
 </script>
-<a href="https://wa.me/?text=%F0%9F%9A%8C%20%E0%B4%95%E0%B4%BE%E0%B4%B3%E0%B4%BF%E0%B4%95%E0%B4%BE%E0%B4%B5%E0%B5%8D%20%E0%B4%AC%E0%B4%B8%E0%B5%8D%20%E0%B4%B8%E0%B4%AE%E0%B4%AF%E0%B4%82%0Ahttps://kalikavubus.github.io" target="_blank" style="position:fixed;bottom:18px;right:18px;background:#25D366;color:#fff;padding:14px 20px;border-radius:30px;font-weight:bold;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:999">WhatsApp-ൽ ഷെയർ ചെയ്യൂ</a></body>
+</body>
 </html>
