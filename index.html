@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#087f3f">
+<title>BUS TIME</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f3f4f6;color:#111}
+body.dark{background:#111827;color:#f9fafb}
+.head{display:flex;align-items:center;gap:11px;padding:26px 14px 4px;max-width:760px;margin:auto}
+.logo{width:50px;height:50px;flex:none;border-radius:50%;background:#087f3f;display:flex;align-items:center;justify-content:center;font-size:27px}
+.head .ttl{flex:1}
+.head h1{margin:0;font-size:21px;line-height:1.35}
+.head small{color:#6b7280;font-size:14px}
+.credit{position:absolute;top:6px;right:10px;text-align:right;color:#9ca3af;font-size:12px;font-style:italic}
+.credit b{color:#6b7280}
+.top{text-align:center;padding:10px 14px 4px;position:relative}
+#clock{font-size:54px;font-weight:800;letter-spacing:-1px;white-space:nowrap}
+#date{color:#6b7280;font-size:16px;margin-top:2px}
+#darkBtn{position:fixed;right:14px;bottom:96px;width:58px;height:58px;border:0;background:#fff;border-radius:50%;font-size:26px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:9}
+body.dark #darkBtn,body.dark .tab,body.dark .row,body.dark .toggleRow{background:#1f2937;color:#f9fafb;border-color:#374151}
+.tabs{display:flex;gap:10px;overflow-x:auto;padding:16px 14px 12px;max-width:760px;margin:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:1px solid #e5e7eb;background:#fff;padding:10px 22px;border-radius:999px;font-size:18px;font-weight:700;white-space:nowrap;cursor:pointer}
+.tab.on{background:#087f3f;color:#fff;border-color:#087f3f}
+.wrap{padding:4px 14px 24px;max-width:760px;margin:auto}
+.sunday{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;border-radius:14px;padding:13px 16px;margin-bottom:14px;font-size:17px;line-height:1.5}
+body.dark .sunday{background:#451a03;color:#fcd34d}
+.next{background:linear-gradient(135deg,#0a9d4d,#066b34);color:#fff;border-radius:22px;padding:22px;margin-bottom:14px;position:relative;overflow:hidden}
+.next:after{content:'🚌';position:absolute;right:8px;bottom:8px;font-size:110px;opacity:.16}
+.next .label{display:inline-block;background:rgba(255,255,255,.22);border-radius:10px;padding:7px 14px;font-weight:700}
+.next .t{font-size:64px;font-weight:800;margin:14px 0 10px}
+.next .b{display:inline-block;background:#fff;color:#087f3f;border-radius:10px;padding:7px 16px;font-size:19px;font-weight:800}
+.next .ini{margin-top:14px;font-size:18px;font-weight:700}
+.train{background:linear-gradient(135deg,#1d4ed8,#172554);color:#fff;border-radius:22px;padding:18px 20px;margin-bottom:16px;cursor:pointer}
+.train .th{font-size:18px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.train .cols{display:flex;gap:12px;margin-top:14px}
+.train .col{flex:1;background:rgba(255,255,255,.13);border-radius:14px;padding:12px 14px;min-width:0}
+.train .dir{font-size:16px;opacity:.9}
+.train .tt{font-size:32px;font-weight:800;margin:4px 0;white-space:nowrap}
+.train .tn{font-size:14px;font-weight:700}
+.tcols{display:flex;gap:12px;margin-top:12px}
+.tcol{flex:1;background:rgba(255,255,255,.13);border-radius:14px;padding:10px 12px;min-width:0}
+.tcol h3{margin:2px 0 8px;font-size:16px}
+.tline{display:flex;justify-content:space-between;gap:6px;padding:5px 0;border-top:1px solid rgba(255,255,255,.18);font-size:15px}
+.tline b{white-space:nowrap}
+.tline span{opacity:.85}
+.tline.past{opacity:.45}
+.toggleRow{background:#fff;border-radius:14px;padding:14px 17px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.switch{width:56px;height:32px;border:0;border-radius:999px;background:#d1d5db;position:relative;cursor:pointer;flex:none}
+.switch:after{content:'';position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:#0a9d4d}
+.switch.on:after{left:27px}
+.share{position:fixed;right:14px;bottom:24px;width:58px;height:58px;background:#25d366;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:9}
+.share svg{width:32px;height:32px;fill:#fff}
+.row{background:#fff;border-radius:16px;padding:14px 17px;margin-bottom:10px;display:flex;align-items:center;gap:13px;font-size:18px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.row .ic{width:50px;height:50px;flex:none;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800}
+.row .mid{flex:1}
+.row .bus{color:#111;font-weight:700}
+body.dark .row .bus{color:#fff}
+.row small{display:block;color:#6b7280;font-size:16px;margin-top:2px}
+.row b{white-space:nowrap}
+.row .chev{color:#9ca3af}
+.past{color:#9ca3af}
+.past .bus{color:#9ca3af}
+.past .ic{filter:grayscale(1);opacity:.55}
+.nextrow{outline:2px solid #087f3f}
+body.big .row{font-size:21px}
+body.big .row small{font-size:18px}
+body.big .tab{font-size:21px}
+body.big .toggleRow,body.big .train .th{font-size:20px}
+body.big .sunday{font-size:20px}
+body.big .next .t{font-size:74px}
+body.big .train .tt{font-size:38px}
+body.big .tline{font-size:17px}
+</style>
+</head>
+<body>
+<div class="credit">Designed by <b>Ahsan</b></div>
+<div class="head"><div class="logo">🚌</div><div class="ttl"><h1>കാളികാവിൽ നിന്നുള്ള ബസ് സമയം</h1><small>Bus Timings • കേരളം</small></div></div>
+<div class="top"><div id="clock">--:--:--</div><div id="date"></div><button id="darkBtn" onclick="document.body.classList.toggle('dark')">🌙</button></div>
+<div class="tabs" id="tabs"></div>
+<div class="wrap" id="out"></div>
+<pre id="data" style="display:none">
+#വണ്ടൂർ
+05:08|അരീക്കോട് കോഴിക്കോട്|KOLAKKADAN
+05:20|മഞ്ചേരി കോഴിക്കോട്|PKB
+05:50|മഞ്ചേരി കോഴിക്കോട്|MANCO
+06:10|തിരുവാലി മഞ്ചേരി|PEOPLES
+06:30|തിരുവാലി മഞ്ചേരി|KURIKKAL
+06:33|അരീക്കോട് മെഡി.കോളേജ് കോഴിക്കോട്|KSRTC
+06:35|പേലപ്പുറം മഞ്ചേരി|TPM
+06:38|വണ്ടൂർ|MUHABATH
+06:50|മഞ്ചേരി കോഴിക്കോട്|AZZARO
+07:05|തിരുവാലി മഞ്ചേരി|SHABNA
+07:15|പേലപ്പുറം മഞ്ചേരി|PAS
+07:30|മഞ്ചേരി കോഴിക്കോട്|KP BROTHERS
+07:43|പേലപ്പുറം മഞ്ചേരി|PEOPLES
+07:50|മഞ്ചേരി കോഴിക്കോട്|HAIFA
+08:00|മഞ്ചേരി|BROTHERS
+08:06|വണ്ടൂർ|MUHABATH
+08:25|മഞ്ചേരി കോഴിക്കോട്|PKB
+08:30|അരീക്കോട്|A ONE
+08:35|മഞ്ചേരി|MELAKKAM
+08:50|മഞ്ചേരി തിരൂർ|PAKKEEZA
+09:00|മഞ്ചേരി|TPM
+09:20|അരീക്കോട് കോഴിക്കോട്|LOVELINES
+09:25|മഞ്ചേരി|NAHDI
+09:30|വണ്ടൂർ|MUHABATH
+09:37|മഞ്ചേരി|FATHIMAS
+10:00|മഞ്ചേരി|PEOPLES
+10:10|മഞ്ചേരി|SAFAR
+10:25|പാണ്ടിക്കാട് മഞ്ചേരി|YATHRA
+10:35|മഞ്ചേരി|BHAI
+10:45|മഞ്ചേരി|KURIKKAL
+10:55|മഞ്ചേരി|SHABNA
+11:10|എളങ്കൂർ മഞ്ചേരി|PAS
+11:25|വണ്ടൂർ മഞ്ചേരി|PAS
+11:35|വണ്ടൂർ|VP
+11:45|മഞ്ചേരി കോഴിക്കോട്|HAIFA
+11:55|തിരുവാലി മഞ്ചേരി|KATTEKKADAN
+12:12|തിരുവാലി മഞ്ചേരി|GALAXY
+12:20|തിരുവാലി മഞ്ചേരി|TPM
+12:30|തിരുവാലി മഞ്ചേരി|TPM
+12:45|പേലപ്പുറം മഞ്ചേരി|PEOPLES
+12:55|തിരുവാലി മഞ്ചേരി|SUPER KING
+01:03|തിരുവാലി മഞ്ചേരി|PTA
+01:10|എളങ്കൂർ മഞ്ചേരി|TPM
+01:20|തിരുവാലി മഞ്ചേരി|NAHDI
+01:30|തിരുവാലി മഞ്ചേരി|MELAKKAM
+01:37|തിരുവാലി മഞ്ചേരി|BROTHERS
+01:45|മഞ്ചേരി കോഴിക്കോട്|PKB
+01:55|വണ്ടൂർ|MUHABATH
+02:05|തിരുവാലി എടവണ്ണ|INDIAN
+02:15|മഞ്ചേരി കോഴിക്കോട്|PAS
+02:25|മഞ്ചേരി കോഴിക്കോട്|BHAI
+02:35|മഞ്ചേരി കോഴിക്കോട്|AZARO
+02:45|തിരുവാലി മഞ്ചേരി|FATHIMAS
+02:55|തിരുവാലി മഞ്ചേരി|KURIKKAL
+03:05|തിരുവാലി മഞ്ചേരി|PAKEEZA
+03:20|മഞ്ചേരി തിരൂർ|PAKEEZA
+03:35|തിരുവാലി മഞ്ചേരി|KINGS
+03:45|മഞ്ചേരി കോഴിക്കോട്|PKB
+04:00|തിരുവാലി മഞ്ചേരി|KP BROTHERS
+04:08|എളങ്കൂർ മഞ്ചേരി|KARALIKKATTIL
+04:12|അരീക്കോട്|A ONE
+04:25|തിരുവാലി മഞ്ചേരി|PAS
+04:35|പാണ്ടിക്കാട് മഞ്ചേരി|YATHRA
+04:45|എളങ്കൂർ മഞ്ചേരി|VNM
+04:55|തിരുവാലി അരീക്കോട്|LOVE LINES
+05:12|തിരുവാലി മഞ്ചേരി|SHABNA
+05:25|പേലപ്പുറം മഞ്ചേരി|PEOPLES
+05:30|വണ്ടൂർ|INDIAN
+05:35|തിരുവാലി മഞ്ചേരി|NAHDI
+05:55|വണ്ടൂർ|MUHABATH
+06:10|മഞ്ചേരി കോഴിക്കോട്|HAIFA
+06:30|എളങ്കൂർ മഞ്ചേരി|BABU
+07:00|വണ്ടൂർ|7 DAYS
+07:20|വണ്ടൂർ|BABU
+#കരുവാരകുണ്ട്
+06:10|പെരിന്തൽമണ്ണ|PMH
+06:20|മഞ്ചേരി തിരൂർ|RTC
+06:30|തുവ്വൂർ മഞ്ചേരി|SURYA
+06:50|കരുവാരകുണ്ട് കോഴിക്കോട്|PKT SURYA
+07:12|പെരിന്തൽമണ്ണ|MAKKAH
+07:23|തുവ്വൂർ മഞ്ചേരി കോഴിക്കോട്|PKB
+07:30|പാണ്ടിക്കാട് പന്തലൂർ മലപ്പുറം തിരൂർ|KSRTC
+07:30|തുവ്വൂർ മഞ്ചേരി|ZIDAN
+07:49|കരുവാരകുണ്ട്|ANGEL
+08:00|തുവ്വൂർ മഞ്ചേരി|CHETHAK
+08:15|പെരിന്തൽമണ്ണ|MEELAD
+08:30|തുവ്വൂർ മഞ്ചേരി|GALAXY
+08:45|തുവ്വൂർ മഞ്ചേരി|DRIVE ON
+09:00|തുവ്വൂർ മഞ്ചേരി|SURYA
+09:12|തുവ്വൂർ മഞ്ചേരി|POOVAKKADAN
+09:20|തുവ്വൂർ മഞ്ചേരി|PEOPLES
+09:35|തുവ്വൂർ മഞ്ചേരി|PEOPLES
+10:00|തുവ്വൂർ മഞ്ചേരി|PEOPLES
+10:10|കരുവാരകുണ്ട്|AL AMEEN
+10:20|പെരിന്തൽമണ്ണ|RESHMA
+10:40|കരുവാരകുണ്ട്|ANGEL
+10:50|പെരിന്തൽമണ്ണ ഷൊർണൂർ പുനലൂർ|KSRTC
+10:55|തുവ്വൂർ മഞ്ചേരി|SUPERJET
+11:10|തുവ്വൂർ മഞ്ചേരി|KINGS
+11:25|തുവ്വൂർ മഞ്ചേരി|BRS
+11:35|തുവ്വൂർ മഞ്ചേരി|KINGS
+12:00|മേലാറ്റൂർ മഞ്ചേരി|SUPPERJET
+12:15|തുവ്വൂർ മഞ്ചേരി|JAZZA
+12:30|തുവ്വൂർ മഞ്ചേരി|MINNAS
+12:50|തുവ്വൂർ മഞ്ചേരി|BABU MON
+01:15|തുവ്വൂർ മഞ്ചേരി|PEOPLES
+01:30|കരുവാരകുണ്ട്|ANGEL
+01:50|തുവ്വൂർ മഞ്ചേരി|POOVAKKADAN
+02:00|തുവ്വൂർ മഞ്ചേരി|PEOPLES
+02:10|തുവ്വൂർ മഞ്ചേരി|SURYA
+02:25|പെരിന്തൽമണ്ണ|ARAFA
+02:35|തുവ്വൂർ മഞ്ചേരി|ZIDAN
+02:55|പെരിന്തൽമണ്ണ|RESHMA
+03:05|കരുവാരകുണ്ട്|DRIVE ON
+03:08|പെരിന്തൽമണ്ണ|ARUVEETTIL
+03:37|തുവ്വൂർ മഞ്ചേരി|PEOPLES
+03:48|തുവ്വൂർ|DRIVE ON
+04:00|തുവ്വൂർ മഞ്ചേരി|GALAXY
+04:15|മേലാറ്റൂർ മഞ്ചേരി|SUPPER JET
+04:25|തുവ്വൂർ മഞ്ചേരി|SUPPER JET
+04:40|കരുവാരകുണ്ട്|FALCON
+04:50|തുവ്വൂർ മഞ്ചേരി|SAFAR
+05:07|മേലാറ്റൂർ പെരിന്തൽമണ്ണ|PMH
+05:15|തുവ്വൂർ മഞ്ചേരി|CHETHAK
+05:40|തുവ്വൂർ മഞ്ചേരി|PEOPLES
+05:50|കരുവാരകുണ്ട്|SURYA
+06:00|കരുവാരകുണ്ട്|ANGEL
+06:10|തുവ്വൂർ മഞ്ചേരി|BRS
+06:35|തുവ്വൂർ മഞ്ചേരി|PEOPLES
+06:55|കരുവാരകുണ്ട്|POOVAKKADAN
+07:10|തുവ്വൂർ|POOVAKKADAN
+08:15|തുവ്വൂർ|MINNAS
+#നിലമ്പൂർ
+06:00|നിലമ്പൂർ|VISHNU
+06:40|നിലമ്പൂർ|VP
+07:00|നിലമ്പൂർ|POOVAKKADAN
+07:20|നിലമ്പൂർ|TPM
+07:30|നിലമ്പൂർ|FATHIMAS
+07:50|നിലമ്പൂർ|YATHRA
+08:05|നിലമ്പൂർ|SAFAR
+08:20|നിലമ്പൂർ|BRS
+08:30|നിലമ്പൂർ|MAKKAH
+08:40|നിലമ്പൂർ|PKT
+08:50|ചോക്കാട് ടി.കെ കോളനി|AL AMEEN
+09:05|നിലമ്പൂർ|VMH
+09:18|നിലമ്പൂർ കരുളായി|DIYA
+09:30|നിലമ്പൂർ|MINNAS
+09:45|നിലമ്പൂർ|VISHNU
+09:57|നിലമ്പൂർ|TPM
+10:05|നിലമ്പൂർ|BABUMON
+10:20|നിലമ്പൂർ|SURYA
+10:30|നിലമ്പൂർ|PKB
+10:45|നിലമ്പൂർ|ZIDAN
+11:03|നിലമ്പൂർ|FATHIMAS
+11:20|നിലമ്പൂർ|VP
+12:00|നിലമ്പൂർ|TPM
+12:07|നിലമ്പൂർ|VNM
+12:15|നിലമ്പൂർ|VISHNU
+12:22|നിലമ്പൂർ|DRIVE ON
+12:30|നിലമ്പൂർ|DANEZAN
+12:34|നിലമ്പൂർ|FATHIMAS
+12:40|മമ്പാട്ടുമൂല|AL AMEEN
+01:00|നിലമ്പൂർ|VP
+01:15|നിലമ്പൂർ|BABU
+01:37|നിലമ്പൂർ|KP BROTHERS
+01:50|നിലമ്പൂർ|SAFAR
+02:05|നിലമ്പൂർ|YATHRA
+02:20|നിലമ്പൂർ|MAKKAH
+02:30|മേൽപ്പാടം നിലമ്പൂർ|BISMILLA
+02:37|നിലമ്പൂർ|SHABNA
+02:50|നിലമ്പൂർ|POOVAKKADAN
+03:05|നിലമ്പൂർ|PMH
+03:20|നിലമ്പൂർ|KMT
+03:30|നിലമ്പൂർ|BRS
+03:40|നിലമ്പൂർ|DANEZAN
+03:50|നിലമ്പൂർ|VISHNU
+04:05|നിലമ്പൂർ|FATHIMAS
+04:15|ചോക്കാട് ടി.കെ കോളനി|MUHABBATH
+04:30|നിലമ്പൂർ കരുളായി|DIYA
+04:35|നിലമ്പൂർ|BABU MON
+04:50|പൂക്കോട്ടുംപാടം|SURYA
+05:00|നിലമ്പൂർ|TPM
+05:15|നിലമ്പൂർ|TPM
+05:30|നിലമ്പൂർ|MEELAD
+05:40|നിലമ്പൂർ|MINNAS
+05:55|നിലമ്പൂർ|DRIVE ON
+06:03|നിലമ്പൂർ|ZIDAN
+06:10|നിലമ്പൂർ|KSRTC
+06:20|നിലമ്പൂർ|MADHEENA
+06:30|നിലമ്പൂർ|SURYA
+07:00|ചോക്കാട്|KP BROTHERS
+07:05|ചോക്കാട്|HAIFA
+08:50|പൂക്കോട്ടുംപാടം|SHABNA
+12:00|നിലമ്പൂർ|KSRTC
+#അടക്കാകുണ്ട്
+07:00||AL AMEEN
+07:45||VNM
+08:45||ALLOOS
+10:20||ALLOOS
+11:00||MUHABATH
+11:35||ASHMIK
+01:20||MUHABATH
+02:35||ASHMIK
+03:35||MUHABATH
+04:05||VNM
+05:10||AL AMEEN
+06:10||ALLOOS
+#മാളിയേക്കൽ
+07:00||MANGO
+07:15||ANGEL
+07:30||POVAKKADAN
+08:00||ALLOOS
+08:10||ASHMIK
+08:25||TPM
+09:10||KURIKKAL
+09:25||ALLOOS
+10:10||SARIGA
+10:40||FALCON
+11:15||ALLOOS
+12:05||ALLOOS
+12:35||ASHMIK
+01:10||KURIKKAL
+01:50||ASMAS
+02:25|മമ്പാട്ടുമൂല|ALLOOS
+02:45||ANGEL
+03:25||ASHMIK
+04:00||ANGEL
+04:45||AL AMEEN
+05:10||ALLOOS
+05:40||MANGO
+06:10||SARIGA
+07:25||KURIKKAL
+#നീലാഞ്ചേരി
+08:15|നരിയക്കംപൊയിൽ|AL AMEEN
+08:25|നരിയക്കംപൊയിൽ|POOVAKKADAN
+10:00|നരിയക്കംപൊയിൽ|AL AMEEN
+11:10|കുണ്ട്‌ലാംപാടം|POOVAKKADAN
+12:00|കുണ്ട്‌ലാംപാടം|MADATHIL
+01:10|കുണ്ട്‌ലാംപാടം|ALLOOS
+04:20|നരിയക്കംപൊയിൽ|AL AMEEN
+04:45|കുണ്ട്‌ലാംപാടം|MADATHIL
+05:45|നരിയക്കംപൊയിൽ|AL AMEEN
+#ഐലാശ്ശേരി
+07:30||KINGS
+08:00||KINGS
+08:25||TPM
+08:55||KINGS
+09:12||ARU VEETTIL
+09:40||FALCON
+12:05||KINGS
+01:00||7 DAYS
+01:40||PEOPLES
+02:10||POOVAKKADAN
+02:55||KINGS
+03:50||TPM
+04:10||PTA
+05:00||KINGS
+05:50||ASHMIK
+07:00|തുവ്വൂർ|TPM
+#തണ്ട്കോട്
+07:50||TPM
+09:50||MANCO
+11:40||MUHABATH
+02:10||TPM
+#മരുതങ്കാട്
+08:30||NAHDI
+04:40||NAHDI
+#അമ്പലക്കടവ്
+07:40||ASHMIK
+11:15||ASHMIK
+</pre>
+<script>
+var secs=[],cur=null;
+var sel=+localStorage.getItem('sel')||0;
+var hidePast=localStorage.getItem('hidePast')=='1';
+var big=localStorage.getItem('big')=='1';
+var showTrainCard=localStorage.getItem('showTrainCard')!='0';
+var showTrains=false;
+if(big)document.body.classList.add('big');
+var COLORS=['#087f3f','#9d174d','#f59e0b','#2563eb','#7c3aed','#dc2626','#0891b2','#ea580c'];
+var TRAINS_S=[[203,'66325'],[344,'56612'],[439,'56322'],[621,'56610'],[929,'16325'],[994,'56608'],[1229,'56614'],[1304,'16350']];
+var TRAINS_N=[[325,'16349'],[505,'56607'],[620,'56323'],[680,'16326'],[929,'56609'],[1149,'56611'],[1220,'56613'],[1303,'66326']];
+var WA='<svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413"/></svg>';
+(function(){
+ var c=document.createElement('canvas');c.width=c.height=512;
+ var x=c.getContext('2d');x.fillStyle='#087f3f';x.fillRect(0,0,512,512);
+ x.font='320px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🚌',256,276);
+ var icon=c.toDataURL('image/png');
+ var link=document.createElement('link');link.rel='icon';link.href=icon;document.head.appendChild(link);
+ var apple=document.createElement('link');apple.rel='apple-touch-icon';apple.href=icon;document.head.appendChild(apple);
+})();
+document.getElementById('data').textContent.trim().split('\n').forEach(function(l){
+ l=l.trim();if(!l)return;
+ if(l[0]=='#'){cur={title:l.slice(1),rows:[]};secs.push(cur);}
+ else cur.rows.push(l.split('|'));
+});
+if(sel>=secs.length)sel=0;
+function buildTabs(){
+ var th='';
+ secs.forEach(function(s,i){th+='<button class="tab'+(i==sel?' on':'')+'" onclick="pick('+i+')">'+(i==sel?'🚌 ':'')+s.title+'</button>';});
+ document.getElementById('tabs').innerHTML=th;
+}
+function pick(i){sel=i;localStorage.setItem('sel',i);buildTabs();render();}
+function toggleHide(){hidePast=!hidePast;localStorage.setItem('hidePast',hidePast?'1':'0');render();}
+function toggleBig(){big=!big;localStorage.setItem('big',big?'1':'0');document.body.classList.toggle('big',big);render();}
+function toggleTrainCard(){showTrainCard=!showTrainCard;localStorage.setItem('showTrainCard',showTrainCard?'1':'0');render();}
+function toggleTrains(){showTrains=!showTrains;render();}
+function diff(d){
+ if(d<60)return d+' മിനിറ്റ്';
+ var h=Math.floor(d/60),m=d%60;
+ return h+' മണിക്കൂർ'+(m?' '+m+' മിനിറ്റ്':'');
+}
+function fmt(m){
+ m=((m%1440)+1440)%1440;
+ var h=Math.floor(m/60),mm=m%60,ap=h>=12?'PM':'AM';
+ h=h%12;if(h==0)h=12;
+ return h+':'+(mm<10?'0':'')+mm+' '+ap;
+}
+function color(name){
+ var n=0;for(var i=0;i<name.length;i++)n+=name.charCodeAt(i);
+ return COLORS[n%COLORS.length];
+}
+function nextTrain(list,nm){
+ for(var i=0;i<list.length;i++)if(list[i][0]>=nm)return list[i];
+ return list[0];
+}
+function trainCol(dir,t,nm){
+ var wait=t[0]>=nm?t[0]-nm:t[0]+1440-nm;
+ return '<div class=col><div class=dir>'+dir+'</div><div class=tt>'+fmt(t[0])+'</div><div class=tn>'+t[1]+' • ഇനി '+diff(wait)+'</div></div>';
+}
+function trainColList(title,list,nm){
+ var h='<div class=tcol><h3>'+title+'</h3>';
+ list.forEach(function(t){
+  h+='<div class="tline '+(t[0]<nm?'past':'')+'"><b>'+fmt(t[0])+'</b><span>'+t[1]+'</span></div>';
+ });
+ return h+'</div>';
+}
+function render(){
+ var now=new Date(),nm=now.getHours()*60+now.getMinutes();
+ document.getElementById('clock').textContent=now.toLocaleTimeString('en-IN');
+ document.getElementById('date').textContent=now.toLocaleDateString('ml-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ var s=secs[sel],prev=-1,mins=s.rows.map(function(r){
+  var p=r[0].split(':'),m=(+p[0]%12)*60+(+p[1]);
+  while(m<prev)m+=720;prev=m;return m;
+ });
+ var next=-1;
+ for(var i=0;i<mins.length;i++)if(mins[i]>=nm){next=i;break;}
+ var html='';
+ if(now.getDay()==0)html+='<div class=sunday>⚠️ ഇന്ന് ഞായറാഴ്ചയാണ്. ചില ബസുകൾ ഓടണമെന്നില്ല, സമയം മാറാനും സാധ്യതയുണ്ട്.</div>';
+ if(next>=0){
+  html+='<div class=next><span class=label>🚌 '+s.title+' - അടുത്ത ബസ്</span><div class=t>'+fmt(mins[next])+'</div><span class=b>🚌 '+s.rows[next][2]+'</span><div class=ini>🕐 ഇനി '+diff(mins[next]-nm)+(s.rows[next][1]?' • '+s.rows[next][1]:'')+'</div></div>';
+  var msg='കാളികാവിൽ നിന്ന് '+s.title+' ഭാഗത്തേക്ക് അടുത്ത ബസ് '+fmt(mins[next])+' ('+s.rows[next][2]+'), ഇനി '+diff(mins[next]-nm);
+  html+='<a class=share target=_blank href="https://wa.me/?text='+encodeURIComponent(msg)+'">'+WA+'</a>';
+ }else html+='<div class=next><div class=t>ഇനി ബസ് ഇല്ല</div></div>';
+ if(showTrainCard){
+  html+='<div class=train onclick="toggleTrains()"><div class=th><span>🚆 വാണിയമ്പലം റെയിൽവേ സ്റ്റേഷൻ</span><span>'+(showTrains?'▲':'▼')+'</span></div><div class=cols>'
+   +trainCol('ഷൊർണൂർ ഭാഗത്തേക്ക് ➜',nextTrain(TRAINS_S,nm),nm)
+   +trainCol('നിലമ്പൂർ ഭാഗത്തേക്ക് ➜',nextTrain(TRAINS_N,nm),nm)
+   +'</div>';
+  if(showTrains){
+   html+='<div class=tcols>'
+    +trainColList('ഷൊർണൂർ ഭാഗത്തേക്ക്',TRAINS_S,nm)
+    +trainColList('നിലമ്പൂർ ഭാഗത്തേക്ക്',TRAINS_N,nm)
+    +'</div>';
+  }
+  html+='</div>';
+ }
+ html+='<div class=toggleRow><span>പോയ ബസുകൾ മറയ്ക്കുക</span><button class="switch'+(hidePast?' on':'')+'" onclick="toggleHide()"></button></div>';
+ html+='<div class=toggleRow><span>🚆 ട്രെയിൻ സമയം കാണിക്കുക</span><button class="switch'+(showTrainCard?' on':'')+'" onclick="toggleTrainCard()"></button></div>';
+ html+='<div class=toggleRow><span>വലിയ അക്ഷരം</span><button class="switch'+(big?' on':'')+'" onclick="toggleBig()"></button></div>';
+ s.rows.forEach(function(r,i){
+  if(hidePast&&mins[i]<nm)return;
+  html+='<div class="row '+(mins[i]<nm?'past':i==next?'nextrow':'')+'"><div class=ic style="background:'+color(r[2])+'">'+r[2][0]+'</div><div class=mid><span class=bus>'+r[2]+'</span>'+(r[1]?'<small>'+r[1]+'</small>':'')+'</div><b>'+fmt(mins[i])+'</b><span class=chev>›</span></div>';
+ });
+ document.getElementById('out').innerHTML=html;
+}
+buildTabs();render();setInterval(render,1000);
+(function(){
+ var el=document.getElementById('tabs'),dir=1,pauseUntil=0;
+ ['pointerdown','touchstart','wheel'].forEach(function(ev){
+  el.addEventListener(ev,function(){pauseUntil=Date.now()+3000;},{passive:true});
+ });
+ setInterval(function(){
+  if(Date.now()<pauseUntil)return;
+  var max=el.scrollWidth-el.clientWidth;
+  if(max<=0)return;
+  el.scrollLeft+=dir*0.6;
+  if(el.scrollLeft>=max-1)dir=-1;
+  if(el.scrollLeft<=0)dir=1;
+ },30);
+})();
+</script>
+</body>
+</html>
