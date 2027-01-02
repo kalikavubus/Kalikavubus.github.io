@@ -447,6 +447,7 @@ function render(){
  if(next>=0){
   html+='<div class=next><span class=label>🚌 '+s.title+' - അടുത്ത ബസ്</span><div class=t>'+fmt(mins[next])+'</div><span class=b>🚌 '+s.rows[next][2]+'</span><div class=ini>🕐 ഇനി '+diff(mins[next]-nm)+(s.rows[next][1]?' • '+s.rows[next][1]:'')+'</div></div>';
   var msg='കാളികാവിൽ നിന്ന് '+s.title+' ഭാഗത്തേക്ക് അടുത്ത ബസ് '+fmt(mins[next])+' ('+s.rows[next][2]+'), ഇനി '+diff(mins[next]-nm)+'\nhttps://kalikavubus.github.io/';
+  var msg='https://kalikavubus.github.io/';
   html+='<a class=share target=_blank href="https://wa.me/?text='+encodeURIComponent(msg)+'">'+WA+'</a>';
  }else html+='<div class=next><div class=t>ഇനി ബസ് ഇല്ല</div></div>';
  if(showTrainCard){
